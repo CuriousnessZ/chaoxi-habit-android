@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="weekly" android:shortcutShortLabel="@string/shortcut_week"
+        android:icon="@mipmap/ic_launcher" android:enabled="true">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="cn.edufy.habit.plus"
+            android:targetClass="cn.edufy.daily.ui.MainActivity" android:data="dayhabit://week" />
+    </shortcut>
+</shortcuts>
