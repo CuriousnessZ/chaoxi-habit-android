@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
         content = column().apply { setPadding(dp(16), dp(2), dp(16), dp(28)) }
         scroll = ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
-            addView(content, ScrollView.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(content, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
         page.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
