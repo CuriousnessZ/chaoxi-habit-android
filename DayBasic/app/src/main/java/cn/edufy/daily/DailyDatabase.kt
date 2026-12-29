@@ -42,6 +42,9 @@ interface HabitDao {
     @Query("DELETE FROM habits WHERE id = :id")
     suspend fun remove(id: Long)
 
+    @Query("SELECT EXISTS(SELECT 1 FROM checkins WHERE habitId = :id AND day = :day)")
+    suspend fun isDone(id: Long, day: Long): Boolean
+
     @Insert
     suspend fun check(record: CheckIn)
 

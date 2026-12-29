@@ -66,6 +66,31 @@ class WeekViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // 周报只能补上今天的待办，不能通过连续点击撤销已保存的记录。
+    fun completeToday(id: Long, shownDate: LocalDate) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val db = DailyDatabase.get(getApplication())
+                    db.withTransaction {
+                        val day = LocalDate.now().toEpochDay()
+                        require(shownDate.toEpochDay() == day)
+                        val dao = db.dao()
+                        val item = requireNotNull(dao.find(id))
+                        require(item.createdDay <= day)
+                        if (!dao.isDone(id, day)) dao.check(cn.edufy.daily.CheckIn(id, day))
+                    }
+                }
+                notice.value = "今日打卡已保存"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                notice.value = "记录已变化，请刷新后重试"
+            }
+            refresh()
+        }
+    }
+
     // 导出选择器可能跨过午夜，保存点击导出时的周报快照。
     private var pending: WeekReport? = null
     val saving = MutableLiveData(false)

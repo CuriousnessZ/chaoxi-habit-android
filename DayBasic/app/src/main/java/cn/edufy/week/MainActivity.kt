@@ -242,7 +242,12 @@ class MainActivity : ComponentActivity() {
             }, wide(14))
         }
         AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(body) })
-            .setPositiveButton("完成", null).show()
+            .setNegativeButton("关闭", null)
+            .apply {
+                if (DayState.PENDING in entry.states) {
+                    setPositiveButton("完成今日打卡") { _, _ -> model.completeToday(entry.habit.id, report.today) }
+                }
+            }.show()
     }
 
     private fun messageCard(title: String, description: String, button: String, onClick: () -> Unit) {
