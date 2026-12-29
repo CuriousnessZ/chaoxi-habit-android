@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">朝夕打卡</string>
+    <color name="icon_background">#12574E</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#FAF9F4</item>
+        <item name="android:windowBackground">#FAF9F4</item>
+        <item name="android:colorAccent">#167866</item>
+    </style>
+</resources>
