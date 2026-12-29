@@ -68,7 +68,6 @@ class MainActivity : ComponentActivity() {
         }
         onBackPressedDispatcher.addCallback(this) { back() }
         vm.state.observe(this) { render() }
-        if (savedInstanceState == null && intent.dataString == "dayhabit://week") openReport()
     }
 
     override fun onResume() {
@@ -147,7 +146,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         when (screen) {
-            Screen.HOME -> home(state, vm, notificationsAllowed(), ::navigate, ::openReport)
+            Screen.HOME -> home(state, vm, notificationsAllowed(), ::navigate)
             Screen.DETAIL -> if (item != null) {
                 detail(state, item, vm, ::back) { navigate(Screen.EDITOR, item.id) }
             }
@@ -193,10 +192,6 @@ class MainActivity : ComponentActivity() {
             if (fallback.resolveActivity(packageManager) != null) startActivity(fallback)
             else message("请前往手机设置，打开朝夕打卡的通知。")
         }
-    }
-
-    private fun openReport() {
-        startActivity(Intent(this, cn.edufy.week.MainActivity::class.java))
     }
 
     private fun message(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()

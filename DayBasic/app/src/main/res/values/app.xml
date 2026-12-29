@@ -9,5 +9,4 @@
         <item name="android:windowBackground">#FAF9F4</item>
         <item name="android:colorAccent">#167866</item>
     </style>
-    <string name="shortcut_week">打卡周报</string>
 </resources>

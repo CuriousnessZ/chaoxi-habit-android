@@ -85,7 +85,7 @@ internal fun LinearLayout.editor(
         action("删除习惯", 10, Colors.paper, Colors.danger) {
             AlertDialog.Builder(context)
                 .setTitle("删除“${habit.name}”？")
-                .setMessage("这个习惯和所有打卡记录都会被删除，周报也会随之更新。此操作无法撤销。")
+                .setMessage("这个习惯和所有打卡记录都会被删除。此操作无法撤销。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("删除") { _, _ -> delete() }
                 .show()

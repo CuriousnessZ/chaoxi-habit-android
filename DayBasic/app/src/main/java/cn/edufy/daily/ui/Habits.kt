@@ -21,7 +21,7 @@ internal fun timeText(h: Int, m: Int) = "%02d:%02d".format(Locale.ROOT, h, m)
 
 internal fun LinearLayout.home(
     state: DailyState, vm: DailyViewModel, notificationsAllowed: Boolean,
-    navigate: (Screen, Long?) -> Unit, openReport: () -> Unit
+    navigate: (Screen, Long?) -> Unit
 ) {
     val done = state.habits.count { state.today in state.checks[it.id].orEmpty() }
     val total = state.habits.size
@@ -29,7 +29,7 @@ internal fun LinearLayout.home(
     group(row = true) {
         group(weight = 1f) {
             label("朝夕打卡  基础版", 23, bold = true)
-            caption(dateFormat.format(LocalDate.ofEpochDay(state.today)), top = 2)
+            caption(dateFormat.format(LocalDate.ofEpochDay(state.today)) + "   ·   本地记录", top = 2)
         }
         iconButton(Symbol.BELL, "每日提醒") { navigate(Screen.REMINDER, null) }
     }
@@ -108,17 +108,7 @@ internal fun LinearLayout.home(
         }
         caption("点右侧对勾打卡或撤销，点习惯查看记录。")
     }
-    group(row = true, top = 18) {
-        surface(0xFFE9EBFA.toInt(), 18, click = openReport)
-        inset(16)
-        val indigo = 0xFF384790.toInt()
-        place(Glyph(context, Symbol.BARS, indigo), 24, 24)
-        group(weight = 1f, start = 12) {
-            label("打卡周报", 16, indigo, true)
-            label("查看本周趋势，导出打卡数据", 12, indigo, top = 2)
-        }
-        place(Glyph(context, Symbol.NEXT, indigo), 20, 20)
-    }
+
 }
 
 internal fun LinearLayout.detail(
