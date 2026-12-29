@@ -1,26 +1,38 @@
 # 朝夕打卡
 
-Android 原生项目，选用 A2 习惯打卡与 P2 数据看板。每个工程均包含打卡和周报功能。DayBasic 1.0 提供本地打卡与周报，DayPlus 2.0 另有联网阅读、全文收藏和离线回看。两版使用不同应用标识，允许同时安装，数据各自保存在手机内。
+## 两个版本的区别
 
-## 打开和编译
+| 功能 | 基础版 1.1（DayBasic） | 增强版 2.1（DayPlus） |
+|---|---|---|
+| A2 习惯管理、补签、热力图、连续天数、每日提醒 | 支持 | 支持 |
+| P2 独立周报、逐日状态、当日写回、CSV 导出 | 无 | 支持 |
+| 联网获取诗句、换句、失败提示与重试 | 无 | 支持 |
+| 每日唐诗、收藏与离线回看、阅读打卡 | 无 | 支持 |
+| INTERNET 权限 | 未声明 | 已声明 |
 
-用 Android Studio 分别打开 DayBasic 或 DayPlus。使用 SDK 36、JDK 17 或兼容运行时、Gradle Wrapper 8.14.3。首次构建需要下载 Google Maven 和 Maven Central 上的依赖。最低设备版本 Android 8.0（API 26）。在选定项目根目录运行以下命令。
+两个版本使用不同应用标识，可同时安装，各自保存记录。增强版的周报和阅读打卡与增强版本身的习惯列表共用 Room 数据库。
 
-    gradlew.bat assembleDebug testDebugUnitTest
+## 构建方式
 
-在 Linux 或 macOS 上使用 sh gradlew assembleDebug testDebugUnitTest。没有重定向构建目录时，安装包会出现在 app/build/outputs/apk/debug/app-debug.apk。源代码按 app/src/main/java/cn/edufy 下的 daily 与 week 划分。
+在 Android Studio 中打开所需版本的工程目录，使用 Android SDK 36、JDK 17 或兼容版本、Gradle Wrapper 8.14.3。首次同步需联网下载依赖。最低运行版本 Android 8.0（API 26）。
 
-## 共同功能
+Windows 在工程根目录运行 gradlew.bat assembleDebug testDebugUnitTest，其他系统运行 sh gradlew assembleDebug testDebugUnitTest。默认调试包路径为 app/build/outputs/apk/debug/app-debug.apk。
 
-- 新建一项习惯或添加三个示例，点习惯右边的勾打卡或撤销。点击名称可查看连续记录和 12 周热力图，修改名称或颜色，以及在创建日和今天之间补签。
-- 提醒使用 WorkManager。只有未完成项目存在且系统允许通知时才尝试发送。省电策略可能导致延迟。拒绝通知后首页保留应用内提示。
-- 可从首页打开打卡周报，也可以在支持快捷方式的桌面长按应用图标直接打开周报。周报独立显示七天明细和柱形图，可登记今日待办。两处通过 Room 的 daily.db 共享记录。
-- 周完成率按每项习惯从创建日起至今天的有效日期计算，统计当前选定的自然周。点击导出 CSV，由系统文件选择器确定位置。导出仅包含习惯和打卡情况。
+## 本地功能与自测记录
 
-## 增强功能
+添加三项示例习惯，点击阅读右侧对勾完成打卡，点击名称查看当前连续、最长连续和 12 周热力图。修改颜色后，记录保持 1/3。启用提醒时拒绝通知权限，首页仍提供应用内提示。完成饭后散步后，进度为 2/3。
 
-DayPlus 打开每日阅读后，从 https://github.com/chinese-poetry/chinese-poetry 的全唐诗目录获取《唐诗三百首》JSON 数据。诗文按来源保留原字形。网络请求不上传习惯、打卡及收藏记录。首次取文需要网络，更新失败后保留上次的诗集缓存。收藏存储题目、作者和诗句。只有点“读完了，记录今日阅读”并再次确认才会创建或使用“每日阅读”习惯并打卡。示例中的“阅读 20 分钟”独立统计。
+源码在 app/src/main/java/cn/edufy/daily 下。DailyDatabase.kt 定义 Room 表，DailyViewModel.kt 处理状态与事务，Streaks.kt 计算连续天数，Reminders.kt 用 WorkManager 调度任务。系统省电策略可能使实际通知时间推迟。
 
-## 版本与自测
+## 联网操作与自测记录
 
-前期原型把打卡和周报分为两个应用，随后将周报合入同一应用，并增加从周报写入今日记录的操作。当前维护两个完整版本。构建脚本、数据库结构、算法、界面、联调、合并过程与功能扩展保留在 Git 历史中。开发与材料整理使用了 AI 辅助，测试为本地单元测试和模拟器开发自测。
+1. 在增强版进入“联网阅读”中的“在线诗句”，查看响应状态、接收时刻和接口域名。首次请求和每次点按“联网换一句”均调用真实 HTTPS 接口。2026 年 12 月 29 日实测，19:29:26 从 v1.jinrishici.com 获得白居易《放言五首·其五》，19:29:37 从 v1.hitokoto.cn 获得李贺《雁门太守行》。两次均为 HTTP 200。
+2. 收藏诗句，切至飞行模式并关闭 Wi-Fi，点“联网换一句”。此时显示联网失败及上次获取的结果，仍可在“我的收藏”中打开李贺诗句。恢复网络，点击“重新联网获取”，19:30:09 收到 HTTP 200，作品变为苏轼《减字木兰花·春月》。接口随机返回，实际复测的作者、诗句和时间会不同。
+3. “每日唐诗”加载 chinese-poetry 的整本诗集，按本地日期选诗。点“再读一首”使用当前诗集。“读完了，记录今日阅读”需要本人确认，首次确认后新建或复用“每日阅读”。联网请求不上传个人习惯或收藏。
+4. 从首页进入 P2 打卡周报，也可在支持快捷方式的桌面长按应用图标进入。示例三项加“每日阅读”共四项。实测从周报中完成饭后散步，进度从 1/4 变为 2/4，首页同步，系统文件选择器保存的 CSV 合计为 50%。
+
+请求使用 https://v1.jinrishici.com/all.json 和 https://v1.hitokoto.cn/?c=i&encode=json 。唐诗集来自 https://github.com/chinese-poetry/chinese-poetry 的全唐诗目录。核心源码位于 app/src/main/java/cn/edufy 下的 daily/OnlineVerse.kt、daily/Reading.kt、daily/ui/ReadingActivity.kt 和 week/WeekViewModel.kt。
+
+## 版本说明
+
+原型曾将两个页面拆为两个应用，后续合并，并按课程要求把 P2 伴生模块集中到增强版。当前两版分别提供 4 项和 14 项单元测试，实测设备为 Android 16 模拟器。开发与文档整理使用了 AI 辅助。
