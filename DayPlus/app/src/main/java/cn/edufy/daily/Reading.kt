@@ -19,6 +19,10 @@ data class ReadingState(
     val saved: List<Poem> = emptyList(),
     val fetching: Boolean = false,
     val status: String = "正在读取今日唐诗…",
+    val live: VerseReceipt? = null,
+    val requesting: Boolean = false,
+    val requestFailed: Boolean = false,
+    val repeated: Boolean = false,
     val checked: Boolean = false
 )
 
@@ -108,7 +112,22 @@ class ReadingViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun update(f: (ReadingState) -> ReadingState) { current.value = f(current.value!!) }
     private fun selected() = books.getOrNull(ReadingRules.index(day, offset, books.size))
 
-    init { refresh() }
+    init {
+        refresh()
+        requestLine()
+    }
+
+    fun requestLine() {
+        if (current.value!!.requesting) return
+        viewModelScope.launch {
+            val previous = current.value!!.live?.poem?.lines?.firstOrNull()
+            update { it.copy(requesting = true, requestFailed = false) }
+            val result = withContext(Dispatchers.IO) { OnlineVerse.fetch(previous) }
+            update { it.copy(requesting = false, requestFailed = result == null,
+                repeated = result != null && result.poem.lines.first() == previous,
+                live = result ?: it.live) }
+        }
+    }
 
     fun refresh() {
         if (current.value!!.fetching) return

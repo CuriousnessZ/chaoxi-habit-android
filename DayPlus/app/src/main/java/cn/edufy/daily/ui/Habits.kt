@@ -65,10 +65,21 @@ internal fun LinearLayout.home(
         inset(16, 13)
         place(Glyph(context, Symbol.LEAF, navy), 30, 30)
         group(weight = 1f, start = 12) {
-            label("每日阅读", 17, navy, true)
-            label("今日唐诗、离线收藏与阅读打卡", 12, navy, top = 2)
+            label("联网阅读", 17, navy, true)
+            label("在线获取诗句、每日唐诗和离线收藏", 12, navy, top = 2)
         }
         place(Glyph(context, Symbol.NEXT, navy), 20, 20)
+    }
+    group(row = true, top = 10) {
+        surface(0xFFE3EFE7.toInt(), 18, click = openReport)
+        inset(16)
+        val indigo = 0xFF14634E.toInt()
+        place(Glyph(context, Symbol.BARS, indigo), 24, 24)
+        group(weight = 1f, start = 12) {
+            label("打卡周报", 16, indigo, true)
+            label("伴生模块 · 周统计、打卡与 CSV 导出", 12, indigo, top = 2)
+        }
+        place(Glyph(context, Symbol.NEXT, indigo), 20, 20)
     }
     if (reminder.enabled && !notificationsAllowed && done < total) {
         group(row = true, top = 12) {
@@ -121,17 +132,7 @@ internal fun LinearLayout.home(
         }
         caption("点右侧对勾打卡或撤销，点习惯查看记录。")
     }
-    group(row = true, top = 18) {
-        surface(0xFFE9EBFA.toInt(), 18, click = openReport)
-        inset(16)
-        val indigo = 0xFF384790.toInt()
-        place(Glyph(context, Symbol.BARS, indigo), 24, 24)
-        group(weight = 1f, start = 12) {
-            label("打卡周报", 16, indigo, true)
-            label("查看本周趋势，导出打卡数据", 12, indigo, top = 2)
-        }
-        place(Glyph(context, Symbol.NEXT, indigo), 20, 20)
-    }
+
 }
 
 internal fun LinearLayout.detail(
